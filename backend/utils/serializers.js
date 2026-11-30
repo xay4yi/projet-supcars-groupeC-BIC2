@@ -31,4 +31,21 @@ function cleanCar(row) {
   };
 }
 
-module.exports = { cleanUser, cleanCar };
+function cleanCustomerBooking(row) {
+  const booking = {
+    id: row.id,
+    customer_id: row.customer_id,
+    car_id: row.car_id,
+    start_date: row.start_date,
+    end_date: row.end_date,
+    status: row.status,
+    customer_note: row.customer_note,
+    created_at: row.created_at,
+    updated_at: row.updated_at,
+  };
+  if ("car_name" in row) booking.car_name = row.car_name;
+  if ("car_image_path" in row) booking.car_image_path = row.car_image_path;
+  return booking;
+}
+
+module.exports = { cleanUser, cleanCar, cleanCustomerBooking };
