@@ -80,7 +80,9 @@ export default function ResetPasswordPage() {
           </form>
         )}
         <Notice notice={notice} />
-        <a href="./account.html">{t("Retour à la connexion", "Back to sign in")}</a>
+        <div className="app-section">
+          <a href="./account.html">{t("Retour à la connexion", "Back to sign in")}</a>
+        </div>
       </section>
     </main>
   );

@@ -69,7 +69,7 @@ export default function IndexPage() {
             <header className="site-section__head site-section__head--row">
               <div className="site-section__head-text">
                 <span className="site-eyebrow">Prices</span>
-                <h2 className="site-h2">Rental prices from €61/day (30+ days)</h2>
+                <h2 className="site-h2">Rental prices from €450/day (30+ days)</h2>
               </div>
             </header>
             <div className="site-grid site-grid--5">

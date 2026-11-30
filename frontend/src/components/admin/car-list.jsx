@@ -65,11 +65,11 @@ export default function CarList({ cars, onEdit, onChange, showNotice }) {
         </div>
       </div>
       <p className="app-muted">
-        {t("Les boutons Monter et Descendre changent l'ordre des voitures dans le catalogue.", "The Move up and Move down buttons change the order of cars in the catalogue.")}
+        {t("Les flèches changent l'ordre des voitures dans le catalogue.", "The arrows change the order of cars in the catalogue.")}
       </p>
       <div className="app-list">
         {visibleCars.map((car, index) => (
-          <article className="app-card" key={car.id}>
+          <article className={wanted === "" ? "app-card app-card--reorder" : "app-card"} key={car.id}>
             <img src={car.imagePath || undefined} alt="" />
             <div>
               <h3>
@@ -105,28 +105,36 @@ export default function CarList({ cars, onEdit, onChange, showNotice }) {
                 >
                   {t("Supprimer", "Delete")}
                 </button>
-                {wanted === "" && (
-                  <button
-                    className="app-button app-button-secondary"
-                    type="button"
-                    disabled={busy || index === 0}
-                    onClick={() => move(index, -1)}
-                  >
-                    {t("Monter", "Move up")}
-                  </button>
-                )}
-                {wanted === "" && (
-                  <button
-                    className="app-button app-button-secondary"
-                    type="button"
-                    disabled={busy || index === cars.length - 1}
-                    onClick={() => move(index, 1)}
-                  >
-                    {t("Descendre", "Move down")}
-                  </button>
-                )}
               </div>
             </div>
+            {wanted === "" && (
+              <div className="app-card-reorder">
+                <button
+                  className="app-button app-button-secondary"
+                  type="button"
+                  aria-label={t(`Monter ${car.name}`, `Move ${car.name} up`)}
+                  title={t("Monter", "Move up")}
+                  disabled={busy || index === 0}
+                  onClick={() => move(index, -1)}
+                >
+                  <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="m6 15 6-6 6 6" />
+                  </svg>
+                </button>
+                <button
+                  className="app-button app-button-secondary"
+                  type="button"
+                  aria-label={t(`Descendre ${car.name}`, `Move ${car.name} down`)}
+                  title={t("Descendre", "Move down")}
+                  disabled={busy || index === cars.length - 1}
+                  onClick={() => move(index, 1)}
+                >
+                  <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="m6 9 6 6 6-6" />
+                  </svg>
+                </button>
+              </div>
+            )}
           </article>
         ))}
       </div>

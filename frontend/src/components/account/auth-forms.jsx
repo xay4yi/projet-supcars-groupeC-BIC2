@@ -187,11 +187,11 @@ export function VerificationPanel({ email, password, onVerified, onBack, showNot
           >
             {t("Renvoyer un code", "Resend code")}
           </button>
+          <button className="app-button app-button-secondary" type="button" onClick={onBack}>
+            {t("Retour à la connexion", "Back to sign in")}
+          </button>
         </div>
       </form>
-      <button className="app-button app-button-secondary" type="button" onClick={onBack}>
-        {t("Retour à la connexion", "Back to sign in")}
-      </button>
     </section>
   );
 }

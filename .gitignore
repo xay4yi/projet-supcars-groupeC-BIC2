@@ -4,5 +4,5 @@ dist/
 storage/uploads/*
 !storage/uploads/.gitkeep
 npm-debug.log*
-
+.neon
 cars-pics/

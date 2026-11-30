@@ -3289,6 +3289,22 @@ button.app-button {
   background: #111a3b;
 }
 
+.app-card.app-card--reorder {
+  grid-template-columns: 112px minmax(0, 1fr) 44px;
+}
+
+.app-card-reorder {
+  display: grid;
+  align-content: center;
+  gap: 8px;
+}
+
+.app-card-reorder .app-button {
+  width: 44px;
+  padding: 0;
+  justify-content: center;
+}
+
 .app-image-editor {
   display: grid;
   width: min(100%, 320px);
@@ -3655,6 +3671,10 @@ button.app-button {
   .app-card img {
     width: 82px;
     height: 82px;
+  }
+
+  .app-card.app-card--reorder {
+    grid-template-columns: 82px minmax(0, 1fr) 44px;
   }
 }
 /* Shared public sections: call-to-action banner, FAQ, end note, action buttons. */
