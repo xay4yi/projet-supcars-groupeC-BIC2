@@ -1,11 +1,52 @@
 # SupCars
 
-Site de location de voitures : application React (Vite), API REST Node.js/Express et base PostgreSQL. Les visiteurs consultent le catalogue, créent un compte et envoient des demandes de réservation ; l'administrateur gère la flotte, les réservations, les clients et les messages.
+![Node.js](https://img.shields.io/badge/Node.js-22+-339933?logo=nodedotjs&logoColor=white)
+![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=111827)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-17-4169E1?logo=postgresql&logoColor=white)
+![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white)
+
+Application complète de location de voitures, pensée pour une petite équipe de gestion.
+Elle permet aux visiteurs de parcourir le catalogue, comparer les véhicules, créer un compte,
+confirmer une adresse e-mail et demander une réservation. Les administrateurs disposent d'un
+espace dédié pour gérer la flotte, les disponibilités, les réservations, les utilisateurs et les messages.
+
+## Fonctionnalités
+
+- Catalogue filtrable par catégorie, prix et ordre de tri.
+- Fiches véhicules détaillées avec galerie, équipements, spécifications et recommandations.
+- Réservation en plusieurs étapes avec calendrier des dates disponibles.
+- Comptes clients, vérification par code e-mail et réinitialisation du mot de passe.
+- Tableau de bord administrateur pour les voitures, réservations, utilisateurs et contacts.
+- Interface bilingue français/anglais et traduction locale optionnelle des contenus véhicules.
+- Gestion des images avec stockage local persistant.
+- Sessions sécurisées, protection CSRF, limites de tentatives et mots de passe hachés.
+
+## Stack technique
+
+| Composant | Technologies |
+| --- | --- |
+| Interface | React 19, React Router 7, Vite 6 |
+| API | Node.js 22+, Express 5 |
+| Base de données | PostgreSQL 17 |
+| Services locaux | Docker Compose, LibreTranslate |
+| Sécurité | scrypt, sessions SHA-256, cookies HttpOnly, CSRF, Helmet |
+| E-mails | Nodemailer avec SMTP ou impression des liens en développement |
 
 ## Prérequis
 
 - Node.js 22 ou plus récent
-- Docker Desktop (pour PostgreSQL et la traduction locale)
+- npm (fourni avec Node.js)
+- Docker Desktop avec Docker Compose
+- Un navigateur moderne
+
+Pour vérifier les versions installées :
+
+```powershell
+node --version
+npm --version
+docker --version
+docker compose version
+```
 
 ## Premier lancement
 
@@ -124,6 +165,36 @@ Toutes les routes sont sous `/api`. Les modifications exigent la session (cookie
 | `GET`, `PATCH` | `/api/admin/bookings`, `/api/admin/bookings/:id` | Rechercher les réservations ; modifier statut, dates et note |
 | `GET`, `PATCH`, `DELETE` | `/api/admin/users`, `/api/admin/users/:id` | Lister tous les utilisateurs, désactiver un compte, changer son rôle, le supprimer |
 | `GET`, `DELETE` | `/api/admin/messages`, `/api/admin/messages/:id` | Lire ou supprimer les messages de contact |
+
+## Configuration
+
+Commencez depuis `.env.example`, puis adaptez les valeurs nécessaires à votre environnement.
+
+| Variable | Rôle |
+| --- | --- |
+| `PORT` | Port HTTP de l'application. Valeur locale : `8765` |
+| `HOST` | Interface d'écoute. Locale par défaut : `127.0.0.1` |
+| `NODE_ENV` | Utiliser `development` ou `production` |
+| `DATABASE_URL` | URL de connexion PostgreSQL |
+| `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD` | Identifiants du conteneur PostgreSQL |
+| `SESSION_DAYS` | Durée de conservation d'une session |
+| `APP_URL` | Adresse publique utilisée dans les liens envoyés par e-mail |
+| `UPLOAD_DIRECTORY` | Dossier persistant contenant les photos ; `storage/uploads` par défaut |
+| `TRANSLATE_URL` | URL du service LibreTranslate ; valeur locale : `http://127.0.0.1:5001` |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE` | Serveur SMTP et mode TLS |
+| `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_FROM` | Identifiants et expéditeur des e-mails |
+| `DEV_PRINT_EMAIL_LINKS` | Afficher les codes et liens en console en développement |
+
+Ne publiez jamais `.env` ou ses secrets. Le dépôt ignore déjà ce fichier.
+
+## Dépannage
+
+- **La base refuse la connexion** : vérifiez que les conteneurs sont démarrés avec `docker compose ps`, puis relancez `docker compose up -d db`.
+- **La migration échoue** : contrôlez `DATABASE_URL` et la correspondance du mot de passe PostgreSQL avec `POSTGRES_PASSWORD`.
+- **Les e-mails ne sont pas reçus** : renseignez un serveur SMTP valide ou, uniquement en développement, activez `DEV_PRINT_EMAIL_LINKS=true`.
+- **LibreTranslate met du temps à démarrer** : lors du premier lancement, les modèles sont téléchargés dans le volume Docker `translate-models`.
+- **Une photo ne s'affiche pas** : vérifiez son type (AVIF, JPEG, PNG ou WebP), sa taille maximale de 5 Mo et le dossier `UPLOAD_DIRECTORY`.
+- **Erreur de port déjà utilisé** : modifiez `PORT` dans `.env` ; en mode développement, Vite utilise alors toujours le port `5173` et fait suivre `/api` vers le port `8765` ou celui configuré dans `vite.config.mjs`.
 
 ## Sécurité
 
