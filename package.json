@@ -1,0 +1,33 @@
+{
+  "name": "supcars",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Site de location de voitures : React (Vite), API Express et PostgreSQL",
+  "main": "backend/server.js",
+  "scripts": {
+    "start": "node backend/server.js",
+    "prestart": "npm run build",
+    "dev": "concurrently --kill-others-on-fail --names api,web \"npm:dev:api\" \"npm:dev:web\"",
+    "dev:api": "node --watch backend/server.js",
+    "dev:web": "vite",
+    "build": "vite build",
+    "db:migrate": "node backend/scripts/migrate.js",
+    "admin:create": "node backend/scripts/create-admin.js"
+  },
+  "dependencies": {
+    "express": "^5.1.0",
+    "express-rate-limit": "^8.1.0",
+    "helmet": "^8.1.0",
+    "multer": "^2.0.2",
+    "nodemailer": "^10.0.16",
+    "pg": "^8.16.3",
+    "react": "^19.1.1",
+    "react-dom": "^19.1.1",
+    "react-router-dom": "^7.8.2"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^4.7.0",
+    "concurrently": "^9.2.1",
+    "vite": "^6.4.4"
+  }
+}
