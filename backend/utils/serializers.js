@@ -1,3 +1,5 @@
+const { normalizeSpecNames } = require("./car-validation");
+
 function cleanUser(row) {
   return {
     id: row.id,
@@ -23,7 +25,7 @@ function cleanCar(row) {
     depositCents: row.deposit_cents,
     description: row.description,
     imagePath: row.image_path,
-    specs: row.specs,
+    specs: normalizeSpecNames(row.specs),
     equipment: row.equipment,
     active: row.active,
     sortOrder: row.sort_order,

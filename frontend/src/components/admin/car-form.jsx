@@ -288,7 +288,7 @@ export default function CarForm({ car, onSaved, onCancel, showNotice }) {
             <input
               id={"car-" + spec.key}
               maxLength="60"
-              placeholder={t(spec.example, spec.key === "drivetrain" ? "All-wheel drive" : spec.key === "transmission" ? "8-speed automatic" : spec.example)}
+              placeholder={t(spec.example, spec.key === "driveType" ? "All-wheel drive" : spec.key === "transmission" ? "8-speed Automatic" : spec.example)}
               {...field(spec.key)}
             />
           </div>

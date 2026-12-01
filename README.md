@@ -32,7 +32,7 @@ espace dédié pour gérer la flotte, les disponibilités, les réservations, le
 | Base de données | PostgreSQL 17 |
 | Services locaux | Docker Compose, LibreTranslate |
 | Sécurité | scrypt, sessions SHA-256, cookies HttpOnly, CSRF, Helmet |
-| E-mails | Nodemailer avec SMTP ou impression des liens en développement |
+| E-mails | Nodemailer avec SMTP Gmail ou impression des liens en développement |
 
 ## Prérequis
 
@@ -77,7 +77,7 @@ Le site est alors disponible sur <http://127.0.0.1:8765/>. La connexion se fait 
 | `npm run db:migrate` | Crée les tables (`backend/db/schema.sql`) ; peut être relancée sans risque |
 | `npm run admin:create` | Crée un compte administrateur (e-mail, nom, mot de passe demandés). Si l'e-mail appartient déjà à un compte, une confirmation est demandée, son mot de passe est remplacé et ses sessions sont fermées |
 
-Les nouveaux comptes doivent confirmer leur adresse e-mail avec un code à 6 chiffres reçu par e-mail (valable 15 minutes, 5 essais). Les e-mails de confirmation et de réinitialisation utilisent la langue choisie au moment de la demande. Sans serveur SMTP, mets `DEV_PRINT_EMAIL_LINKS=true` dans `.env` : les codes de confirmation et les liens de réinitialisation s'affichent dans la console du serveur.
+Les nouveaux comptes doivent confirmer leur adresse e-mail avec un code à 6 chiffres reçu par e-mail (valable 15 minutes, 5 essais). Les e-mails de confirmation et de réinitialisation utilisent la langue choisie au moment de la demande. Sans serveur SMTP, mets `DEV_PRINT_EMAIL_LINKS=true` dans `.env` : les codes de confirmation et les liens de réinitialisation s'affichent dans la console du serveur en développement uniquement.
 
 Pour arrêter les services : `docker compose down` (les données et les modèles restent dans leurs volumes Docker).
 
@@ -166,6 +166,10 @@ Si les disponibilités ne peuvent pas être chargées, le calendrier reste bloqu
 
 Lors de l'ajout d'une voiture, l'administrateur peut rechercher une marque, un modèle et une version dans le catalogue public [appByte Vehicle Catalog](https://disturbingbyte.pt/en/garagem), puis indiquer l'année exacte. Le nom affiché associe la marque et le modèle ; la puissance est convertie en chevaux métriques et arrondie à l'unité. Les données disponibles préremplissent uniquement les champs correspondants ; elles restent à vérifier et ne sont pas enregistrées automatiquement. Les champs absents du catalogue, le tarif et les photos restent à compléter. La recherche contacte directement le service externe depuis le navigateur (limite : 60 lectures par minute et par adresse IP).
 
+Le type de transmission utilise la clé `specs.driveType`, correspondant au champ `driveType` du catalogue externe (`Fwd`, `Rwd`, `Awd`). Les anciennes fiches enregistrées avec `drivetrain` restent lisibles ; l'API renvoie `driveType` et les prochaines sauvegardes utilisent cette clé. Les valeurs Traction, Propulsion et Intégrale sont traduites localement, sans dépendre du service de traduction.
+
+La boîte de vitesses (`specs.transmission`) est distincte : elle combine `gears` et `gearboxType` au format `{gears}-speed {gearboxType}` (par exemple `8-speed Automatic`). Si `gears` est nul ou absent, seul `gearboxType` est utilisé. Les boîtes reconnues sont traduites localement en français (par exemple `Automatique 8 rapports`).
+
 ## API REST
 
 Toutes les routes sont sous `/api`. Les modifications exigent la session (cookie `HttpOnly`) et l'en-tête `X-CSRF-Token`.
@@ -218,11 +222,30 @@ Commencez depuis `.env.example`, puis adaptez les valeurs nécessaires à votre 
 
 Ne publiez jamais `.env` ou ses secrets. Le dépôt ignore déjà ce fichier.
 
+### E-mails via SMTP Gmail
+
+Configurez les variables suivantes dans `.env` en local ou dans les paramètres de l'hébergeur :
+
+```dotenv
+SMTP_HOST=smtp.gmail.com
+SMTP_PORT=465
+SMTP_SECURE=true
+SMTP_USER=votre-adresse@gmail.com
+SMTP_PASSWORD=votre-mot-de-passe-application
+SMTP_FROM="SupCars <votre-adresse@gmail.com>"
+```
+
+Utilisez un **mot de passe d'application Google**, pas le mot de passe habituel du compte. Cette fonctionnalité nécessite la validation en deux étapes et peut être indisponible selon les règles de votre compte. Ne désactivez jamais la vérification des certificats TLS.
+
+Configurez `APP_URL` avec l'adresse du site concerné, puis redémarrez le serveur. Testez le renvoi d'un code de confirmation avec un compte non confirmé ou « Mot de passe oublié » avec un compte confirmé. La réponse générique du site ne prouve pas la livraison ; vérifiez la réception et les journaux du serveur.
+
+**Render gratuit bloque les connexions SMTP sortantes sur les ports 25, 465 et 587.** Cette configuration Gmail fonctionne uniquement sur un réseau ou un hébergement qui autorise ces connexions. Un changement de port vers 587 ne résout pas la limitation de Render gratuit.
+
 ## Dépannage
 
 - **La base refuse la connexion** : vérifiez que les conteneurs sont démarrés avec `docker compose ps`, puis relancez `docker compose up -d db`.
 - **La migration échoue** : contrôlez `DATABASE_URL` et la correspondance du mot de passe PostgreSQL avec `POSTGRES_PASSWORD`.
-- **Les e-mails ne sont pas reçus** : renseignez un serveur SMTP valide ou, uniquement en développement, activez `DEV_PRINT_EMAIL_LINKS=true`.
+- **Les e-mails ne sont pas reçus** : vérifiez les paramètres SMTP, le mot de passe d'application Google et l'accès aux ports depuis l'hébergeur. Render gratuit bloque les ports SMTP utilisés par Gmail. En développement uniquement, sans SMTP, activez `DEV_PRINT_EMAIL_LINKS=true`.
 - **LibreTranslate met du temps à démarrer** : lors du premier lancement, les modèles sont téléchargés dans le volume Docker `translate-models`.
 - **Une photo ne s'affiche pas** : vérifiez son type (AVIF, JPEG, PNG ou WebP), sa taille maximale de 5 Mo et le dossier `UPLOAD_DIRECTORY`.
 - **Erreur de port déjà utilisé** : modifiez `PORT` dans `.env` ; en mode développement, Vite utilise alors toujours le port `5173` et fait suivre `/api` vers le port `8765` ou celui configuré dans `vite.config.mjs`.

@@ -14,7 +14,7 @@ function createTransport() {
   return nodemailer.createTransport(options);
 }
 
-// Without SMTP, the content is printed in the server console when DEV_PRINT_EMAIL_LINKS=true (never in production).
+// Without SMTP, content is printed only when DEV_PRINT_EMAIL_LINKS=true (never in production).
 async function sendMail(to, subject, text, devValue) {
   if (smtpIsConfigured()) {
     await createTransport().sendMail({

@@ -24,8 +24,8 @@ function prefill(make, model, variant, year) {
   if (power !== null) result.power = power;
   if (variant.acceleration0100Kph != null) result.acceleration = `${variant.acceleration0100Kph} s`;
   if (variant.topSpeedKph != null) result.topSpeed = `${variant.topSpeedKph} km/h`;
-  if (driveLabels[variant.driveType]) result.drivetrain = driveLabels[variant.driveType];
-  if (gearboxLabels[variant.gearboxType]) result.transmission = gearboxLabels[variant.gearboxType] + (variant.gears != null ? ` ${variant.gears} rapports` : "");
+  if (driveLabels[variant.driveType]) result.driveType = driveLabels[variant.driveType];
+  if (variant.gearboxType) result.transmission = variant.gears != null ? `${variant.gears}-speed ${variant.gearboxType}` : variant.gearboxType;
   if (variant.numberOfSeats != null) result.seats = String(variant.numberOfSeats);
   return result;
 }

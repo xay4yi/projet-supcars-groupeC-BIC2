@@ -3,8 +3,8 @@ import { carUrl, specFields } from "../../lib/cars.js";
 import CarGallery from "./car-gallery.jsx";
 import VehicleText from "./vehicle-text.jsx";
 
-const comparedKeys = ["power", "acceleration", "drivetrain", "transmission", "seats"];
-const highlightKeys = ["power", "acceleration", "topSpeed", "drivetrain"];
+const comparedKeys = ["power", "acceleration", "driveType", "transmission", "seats"];
+const highlightKeys = ["power", "acceleration", "topSpeed", "driveType"];
 const highlightCount = 3;
 
 function Section({ id, eyebrow, title, children }) {

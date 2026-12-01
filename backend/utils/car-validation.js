@@ -7,7 +7,7 @@ const specNames = [
   "power",
   "acceleration",
   "topSpeed",
-  "drivetrain",
+  "driveType",
   "transmission",
   "seats",
 ];
@@ -21,14 +21,24 @@ function parseJson(text, emptyValue) {
   }
 }
 
+function normalizeSpecNames(input) {
+  const specs = { ...input };
+  if (!Object.hasOwn(specs, "driveType") && Object.hasOwn(specs, "drivetrain")) {
+    specs.driveType = specs.drivetrain;
+  }
+  delete specs.drivetrain;
+  return specs;
+}
+
 function parseSpecs(text) {
   const message = "La fiche technique de la voiture est invalide.";
   const input = parseJson(text, {});
   if (input === null || typeof input !== "object" || Array.isArray(input))
     throw apiError(400, message);
   const specs = {};
-  for (const name of Object.keys(input)) {
-    const value = cleanText(input[name]);
+  const normalized = normalizeSpecNames(input);
+  for (const name of Object.keys(normalized)) {
+    const value = cleanText(normalized[name]);
     if (!specNames.includes(name) || value.length > 60) throw apiError(400, message);
     if (value) specs[name] = value;
   }
@@ -87,4 +97,4 @@ function parseCarInput(body) {
   return car;
 }
 
-module.exports = { parseCarInput };
+module.exports = { parseCarInput, normalizeSpecNames };
