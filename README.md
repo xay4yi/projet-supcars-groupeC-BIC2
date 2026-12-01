@@ -1,5 +1,7 @@
 # SupCars
 
+Par Pauline Liu (xay4yi) et Camille Mbiandji (cmmbj) Groupe C
+
 ![Node.js](https://img.shields.io/badge/Node.js-22+-339933?logo=nodedotjs&logoColor=white)
 ![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=111827)
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-17-4169E1?logo=postgresql&logoColor=white)
