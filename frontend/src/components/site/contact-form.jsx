@@ -1,4 +1,6 @@
 import { useEffect, useState } from "react";
+import { AsYouType, parsePhoneNumberFromString } from "libphonenumber-js/max";
+import { useTranslation } from "../../context/language.jsx";
 import { useFields } from "../../hooks/use-fields.js";
 import { sendJson } from "../../lib/api.js";
 
@@ -7,7 +9,52 @@ const emptyMessage = { name: "", phone: "", email: "", message: "" };
 export default function ContactForm() {
   const [values, field, setValues] = useFields(emptyMessage);
   const [status, setStatus] = useState("idle");
+  const t = useTranslation();
   const sent = status === "sent";
+  const phoneField = field("phone");
+
+  function parsePhone(value) {
+    const phone = parsePhoneNumberFromString(value, { defaultCountry: "FR", extract: false });
+    return phone && !phone.ext && phone.isValid() ? phone : null;
+  }
+
+  function updatePhoneValidity(input) {
+    const invalid = input.value.trim() && !parsePhone(input.value);
+    input.setCustomValidity(invalid
+      ? t("Saisissez un numéro de téléphone valide.", "Enter a valid phone number.")
+      : "");
+  }
+
+  function changePhone(event) {
+    const input = event.currentTarget;
+    let value = input.value;
+    let cursor = input.selectionStart;
+
+    if (values.phone.length === value.length + 1 &&
+        /[ ()\-]/.test(values.phone[cursor] || "")) {
+      if (event.nativeEvent.inputType === "deleteContentBackward" && cursor > 0) {
+        value = value.slice(0, cursor - 1) + value.slice(cursor);
+        cursor -= 1;
+      } else if (event.nativeEvent.inputType === "deleteContentForward") {
+        value = value.slice(0, cursor) + value.slice(cursor + 1);
+      }
+    }
+
+    const dialCharacters = (text) => text.replace(/[^0-9+]/g, "");
+    const beforeCursor = dialCharacters(value.slice(0, cursor)).length;
+    const formatted = new AsYouType("FR").input(dialCharacters(value));
+    let position = 0;
+    let seen = 0;
+    while (position < formatted.length && seen < beforeCursor) {
+      if (/[0-9+]/.test(formatted[position])) seen += 1;
+      position += 1;
+    }
+
+    input.value = formatted;
+    input.setSelectionRange(position, position);
+    updatePhoneValidity(input);
+    setValues((current) => ({ ...current, phone: formatted }));
+  }
 
   useEffect(() => {
     document.documentElement.classList.toggle("site-contact-modal-open", sent);
@@ -37,11 +84,29 @@ export default function ContactForm() {
         </label>
         <label className="site-field">
           <span>Phone</span>
-          <input type="tel" autoComplete="tel" inputMode="tel" required {...field("phone")} />
+          <input
+            type="tel"
+            autoComplete="tel"
+            inputMode="tel"
+            maxLength={40}
+            required
+            {...phoneField}
+            onChange={changePhone}
+            onBlur={(event) => {
+              updatePhoneValidity(event.currentTarget);
+              const phone = parsePhone(event.currentTarget.value);
+              if (phone) {
+                const formatted = event.currentTarget.value.trim().startsWith("+")
+                  ? phone.formatInternational()
+                  : phone.formatNational();
+                setValues((current) => ({ ...current, phone: formatted }));
+              }
+            }}
+          />
         </label>
         <label className="site-field">
-          <span>E-mail (optional)</span>
-          <input type="email" autoComplete="email" {...field("email")} />
+          <span>E-mail</span>
+          <input type="email" autoComplete="email" required {...field("email")} />
         </label>
         <label className="site-field">
           <span>Message</span>
@@ -76,14 +141,6 @@ export default function ContactForm() {
             aria-modal="true"
             aria-labelledby="contact-modal-title"
           >
-            <button
-              className="site-contact-modal__close"
-              type="button"
-              aria-label="Close"
-              onClick={close}
-            >
-              &times;
-            </button>
             <span className="site-contact-modal__icon" aria-hidden="true">
               <svg viewBox="0 0 64 64" width="64" height="64">
                 <circle

@@ -1,9 +1,13 @@
-import ContactForm from "../components/site/contact-form.jsx";
+import { lazy, Suspense } from "react";
 import SiteLayout from "../components/site/site-layout.jsx";
+import { useTranslation } from "../context/language.jsx";
 import { usePage } from "../hooks/use-page.js";
+
+const ContactForm = lazy(() => import("../components/site/contact-form.jsx"));
 
 export default function ContactUsPage() {
   usePage("Contact SupCars: E-mail and contact form", "site-body--soft-glow");
+  const t = useTranslation();
 
   return (
     <SiteLayout page="contact">
@@ -32,7 +36,9 @@ export default function ContactUsPage() {
                   Fill in the form and we will get back to you using the contact details you
                   provide.
                 </p>
-                <ContactForm />
+                <Suspense fallback={<p role="status">{t("Chargement du formulaire…", "Loading form…")}</p>}>
+                  <ContactForm />
+                </Suspense>
               </div>
               <aside className="site-contact__sidebar">
                 <div className="site-contact__card">

@@ -1,4 +1,5 @@
 const { pool } = require("../db/pool");
+const { parsePhoneNumberFromString } = require("libphonenumber-js/max");
 const { apiError } = require("../utils/api-error");
 const { cleanText, isEmail } = require("../utils/validation");
 
@@ -9,14 +10,16 @@ async function create(req, res) {
   const message = cleanText(req.body.message);
   if (name.length < 2 || name.length > 100)
     throw apiError(400, "Indique ton nom (100 caractères au maximum).");
-  if (phone.length > 40) throw apiError(400, "Le numéro de téléphone est trop long.");
-  if (email && !isEmail(email)) throw apiError(400, "Saisis une adresse e-mail valide.");
-  if (!phone && !email)
-    throw apiError(400, "Indique un numéro de téléphone ou une adresse e-mail.");
+  const parsedPhone = phone.length <= 40
+    ? parsePhoneNumberFromString(phone, { defaultCountry: "FR", extract: false })
+    : null;
+  if (!parsedPhone || parsedPhone.ext || !parsedPhone.isValid())
+    throw apiError(400, "Saisis un numéro de téléphone valide.");
+  if (!isEmail(email)) throw apiError(400, "Saisis une adresse e-mail valide.");
   if (message.length > 5000) throw apiError(400, "Le message est trop long.");
   await pool.query(
     "INSERT INTO contact_messages (name, phone, email, message) VALUES ($1, $2, $3, $4)",
-    [name, phone, email, message],
+    [name, parsedPhone.number, email, message],
   );
   res.status(201).json({ ok: true });
 }

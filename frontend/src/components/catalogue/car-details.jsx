@@ -1,5 +1,6 @@
 import { useCurrency } from "../../context/currency.jsx";
 import { carUrl, specFields } from "../../lib/cars.js";
+import CarGallery from "./car-gallery.jsx";
 import VehicleText from "./vehicle-text.jsx";
 
 const comparedKeys = ["power", "acceleration", "drivetrain", "transmission", "seats"];
@@ -107,18 +108,7 @@ export default function CarDetails({ car, similarCars }) {
       )}
       {car.galleryImages.length > 0 && (
         <Section id="gallery" eyebrow="Gallery" title={<>{car.name} - Photos</>}>
-          <div className="app-vehicle-gallery">
-            {car.galleryImages.map((image, index) => (
-              <figure className="app-vehicle-gallery__item" key={image.id}>
-                <img
-                  src={image.imagePath}
-                  alt={`${car.name} - photo ${index + 1}`}
-                  loading="lazy"
-                  decoding="async"
-                />
-              </figure>
-            ))}
-          </div>
+          <CarGallery car={car} />
         </Section>
       )}
       {highlights.length > 0 && (

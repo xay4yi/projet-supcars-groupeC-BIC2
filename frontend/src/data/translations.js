@@ -386,8 +386,6 @@ export const translations = {
     "Nom complet",
   "Phone":
     "Téléphone",
-  "E-mail (optional)":
-    "E-mail (facultatif)",
   "Message":
     "Message",
   "Which car are you interested in? Rental date?":
