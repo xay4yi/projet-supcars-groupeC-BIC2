@@ -166,6 +166,8 @@ Toutes les routes sont sous `/api`. Les modifications exigent la session (cookie
 | `GET`, `PATCH`, `DELETE` | `/api/admin/users`, `/api/admin/users/:id` | Lister tous les utilisateurs, désactiver un compte, changer son rôle, le supprimer |
 | `GET`, `DELETE` | `/api/admin/messages`, `/api/admin/messages/:id` | Lire ou supprimer les messages de contact |
 
+Le formulaire de contact exige un nom, un numéro de téléphone valide (France par défaut, numéros internationaux acceptés) et une adresse e-mail. Le message est facultatif et limité à 5 000 caractères. L'API limite l'envoi à 10 messages par adresse IP toutes les 15 minutes ; les messages reçus sont consultables dans l'administration.
+
 ## Configuration
 
 Commencez depuis `.env.example`, puis adaptez les valeurs nécessaires à votre environnement.
