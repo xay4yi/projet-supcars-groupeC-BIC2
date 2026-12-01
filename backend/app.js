@@ -6,6 +6,7 @@ const helmet = require("helmet");
 const apiRoutes = require("./routes/api-routes");
 const { buildDirectory, uploadDirectory } = require("./config/paths");
 const { errorHandler, notFound } = require("./middleware/error-handler");
+const { serveImage } = require("./lib/image-storage");
 
 const app = express();
 const production = process.env.NODE_ENV === "production";
@@ -52,7 +53,7 @@ app.use((req, res, next) => {
   next();
 });
 
-app.use("/uploads", express.static(uploadDirectory));
+app.use("/uploads", serveImage, express.static(uploadDirectory));
 app.use("/api", apiRoutes);
 app.use(express.static(buildDirectory));
 app.get(pages, (req, res) => {

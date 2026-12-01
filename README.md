@@ -83,7 +83,34 @@ Pour arrêter les services : `docker compose down` (les données et les modèles
 
 En production, le serveur écoute sur toutes les interfaces et utilise le port fourni par l'hébergeur (`PORT`). Configure `DATABASE_URL`, `APP_URL` et les paramètres SMTP dans le tableau de bord de l'hébergeur, pas dans un fichier `.env` publié. Exécute `npm run db:migrate` après avoir créé la base hébergée.
 
-Les photos doivent être stockées sur un disque persistant : configure `UPLOAD_DIRECTORY` vers le dossier monté par l'hébergeur. `TRANSLATE_URL` peut pointer vers un service LibreTranslate hébergé ; sans cette variable, l'application conserve l'adresse locale utilisée en développement.
+Sans stockage objet, les photos doivent être stockées sur un disque persistant :
+configure `UPLOAD_DIRECTORY` vers le dossier monté par l'hébergeur.
+`TRANSLATE_URL` peut pointer vers un service LibreTranslate hébergé ; sans cette
+variable, l'application conserve l'adresse locale utilisée en développement.
+
+### Photos partagées avec Neon Object Storage
+
+Pour partager les photos entre plusieurs ordinateurs, configure un bucket **privé**
+Neon Object Storage. Dans le `.env` de chaque serveur, renseigne
+`IMAGE_STORAGE_BUCKET` (par exemple `car-images`) et les quatre variables
+`AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_ENDPOINT_URL_S3`, `AWS_REGION`.
+Utilise le même bucket et la même branche que pour la base de données.
+Les clés restent côté serveur : ne les publie jamais dans Git ni dans le frontend.
+
+Depuis l'ordinateur qui possède les photos existantes, exécute une seule fois :
+
+```powershell
+npm run images:migrate
+```
+
+Cette commande transfère les photos référencées par les voitures et leurs galeries,
+vérifie leur contenu par SHA-256, et conserve la base et les fichiers locaux.
+Elle peut être relancée. Redémarre ensuite les serveurs avec `npm start`.
+Les adresses `/uploads/...` restent identiques ; les nouvelles photos sont
+directement enregistrées dans le stockage partagé. Sans `IMAGE_STORAGE_BUCKET`,
+le fonctionnement reste local. N'ajoute pas de photos pendant le transfert initial.
+En mode partagé, une erreur du stockage est remontée : aucune copie locale
+de secours ne masque une mauvaise configuration.
 
 ## Organisation
 

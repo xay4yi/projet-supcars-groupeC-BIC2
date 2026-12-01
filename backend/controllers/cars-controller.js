@@ -1,8 +1,5 @@
-const crypto = require("node:crypto");
-const fs = require("node:fs");
-const path = require("node:path");
 const { pool, transaction } = require("../db/pool");
-const { uploadDirectory } = require("../config/paths");
+const { saveImages, deleteImages } = require("../lib/image-storage");
 const { imageExtension } = require("../middleware/image-upload");
 const { apiError } = require("../utils/api-error");
 const { parseCarInput } = require("../utils/car-validation");
@@ -19,19 +16,6 @@ function uploadedImages(req) {
   if (images.main) imageExtension(images.main);
   for (const file of images.gallery) imageExtension(file);
   return images;
-}
-
-function saveImage(file) {
-  const fileName = crypto.randomUUID() + imageExtension(file);
-  fs.mkdirSync(uploadDirectory, { recursive: true });
-  fs.writeFileSync(path.join(uploadDirectory, fileName), file.buffer);
-  return "/uploads/" + fileName;
-}
-
-function deleteImages(imagePaths) {
-  for (const imagePath of imagePaths) {
-    if (imagePath) fs.rmSync(path.join(uploadDirectory, path.basename(imagePath)), { force: true });
-  }
 }
 
 async function addGalleryImages(client, carId, imagePaths, firstPosition) {
@@ -117,8 +101,7 @@ async function create(req, res) {
   const images = uploadedImages(req);
   if (!images.main) throw apiError(400, "Choisis une photo principale pour la voiture.");
   await checkNameIsFree(car.name, null);
-  const imagePath = saveImage(images.main);
-  const galleryPaths = images.gallery.map(saveImage);
+  const { main: imagePath, gallery: galleryPaths } = await saveImages(images);
 
   let carId;
   try {
@@ -147,7 +130,7 @@ async function create(req, res) {
       return created.rows[0].id;
     });
   } catch (error) {
-    deleteImages(galleryPaths.concat(imagePath));
+    await deleteImages(galleryPaths.concat(imagePath));
     throw error;
   }
   res.status(201).json({ car: await findCarWithGallery(carId) });
@@ -172,8 +155,7 @@ async function update(req, res) {
   const removals = parseGalleryRemovals(req.body.galleryImageRemovals);
   const images = uploadedImages(req);
   await checkNameIsFree(car.name, carId);
-  const newImagePath = images.main ? saveImage(images.main) : null;
-  const galleryPaths = images.gallery.map(saveImage);
+  const { main: newImagePath, gallery: galleryPaths } = await saveImages(images);
 
   let replacedPaths;
   try {
@@ -223,10 +205,10 @@ async function update(req, res) {
       return replaced;
     });
   } catch (error) {
-    deleteImages(galleryPaths.concat(newImagePath));
+    await deleteImages(galleryPaths.concat(newImagePath));
     throw error;
   }
-  deleteImages(replacedPaths);
+  await deleteImages(replacedPaths);
   res.json({ car: await findCarWithGallery(carId) });
 }
 
@@ -274,7 +256,7 @@ async function remove(req, res) {
   }
   const gallery = await pool.query("SELECT image_path FROM car_images WHERE car_id = $1", [carId]);
   await pool.query("DELETE FROM cars WHERE id = $1", [carId]);
-  deleteImages(gallery.rows.map((row) => row.image_path).concat(found.rows[0].image_path));
+  await deleteImages(gallery.rows.map((row) => row.image_path).concat(found.rows[0].image_path));
   res.status(204).end();
 }
 
