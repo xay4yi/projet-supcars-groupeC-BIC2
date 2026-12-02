@@ -121,6 +121,7 @@ export default function CarForm({ car, onSaved, onCancel, showNotice }) {
     data.set("specs", JSON.stringify(specs));
     data.set("equipment", JSON.stringify(equipment));
     data.set("galleryImageRemovals", JSON.stringify(removedImageIds));
+    if (car) data.set("revision", car.revision);
     if (imageFile) data.set("image", imageFile);
     for (const item of galleryFiles) data.append("galleryImages", item.file);
 
@@ -288,7 +289,7 @@ export default function CarForm({ car, onSaved, onCancel, showNotice }) {
             <input
               id={"car-" + spec.key}
               maxLength="60"
-              placeholder={t(spec.example, spec.key === "driveType" ? "All-wheel drive" : spec.key === "transmission" ? "8-speed Automatic" : spec.example)}
+              placeholder={t(spec.example, spec.key === "drivetrain" ? "All-wheel drive" : spec.key === "transmission" ? "8-speed automatic" : spec.example)}
               {...field(spec.key)}
             />
           </div>

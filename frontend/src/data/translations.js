@@ -330,14 +330,8 @@ export const translations = {
     "Puissance",
   "Top speed":
     "Vitesse maximale",
-  "Drive type":
-    "Type de transmission",
-  "All-wheel drive":
-    "Intégrale",
-  "Front-wheel drive":
-    "Traction",
-  "Rear-wheel drive":
-    "Propulsion",
+  "Drivetrain":
+    "Transmission",
   "AWD":
     "Transmission intégrale",
   "4.0 V8 twin-turbo":
@@ -350,14 +344,6 @@ export const translations = {
     "Automatique 8 rapports",
   "Gearbox":
     "Boîte de vitesses",
-  "Automatic":
-    "Automatique",
-  "Manual":
-    "Manuelle",
-  "Cvt":
-    "CVT",
-  "Dct":
-    "Double embrayage",
   "Seats":
     "Places",
   "Comparison":

@@ -28,7 +28,7 @@ async function addGalleryImages(client, carId, imagePaths, firstPosition) {
 }
 
 async function findCarWithGallery(carId) {
-  const car = await pool.query("SELECT * FROM cars WHERE id = $1", [carId]);
+  const car = await pool.query("SELECT *, xmin::text AS revision FROM cars WHERE id = $1", [carId]);
   const gallery = await pool.query(
     `SELECT id, image_path AS "imagePath" FROM car_images WHERE car_id = $1 ORDER BY sort_order, created_at`,
     [carId],
@@ -39,7 +39,7 @@ async function findCarWithGallery(carId) {
 
 async function findAllCars() {
   const result = await pool.query(
-    `SELECT cars.*, COALESCE(
+    `SELECT cars.*, cars.xmin::text AS revision, COALESCE(
        (SELECT jsonb_agg(jsonb_build_object('id', id, 'imagePath', image_path)
                          ORDER BY sort_order, created_at)
         FROM car_images WHERE car_id = cars.id), '[]'::jsonb
@@ -151,6 +151,10 @@ function parseGalleryRemovals(text) {
 
 async function update(req, res) {
   const carId = req.params.id;
+  const revision = req.body.revision;
+  if (typeof revision !== "string" || !/^\d{1,10}$/.test(revision)) {
+    throw apiError(400, "Recharge la page avant de modifier cette voiture.");
+  }
   const car = parseCarInput(req.body);
   const removals = parseGalleryRemovals(req.body.galleryImageRemovals);
   const images = uploadedImages(req);
@@ -160,10 +164,15 @@ async function update(req, res) {
   let replacedPaths;
   try {
     replacedPaths = await transaction(async (client) => {
-      const current = await client.query("SELECT image_path FROM cars WHERE id = $1 FOR UPDATE", [
-        carId,
-      ]);
+      const current = await client.query(
+        "SELECT image_path, xmin::text AS revision FROM cars WHERE id = $1 FOR UPDATE",
+        [carId],
+      );
       if (current.rowCount === 0) throw apiError(404, "Voiture introuvable.");
+      // PostgreSQL changes xmin on each edit; compare only after locking the current row.
+      if (current.rows[0].revision !== revision) {
+        throw apiError(409, "Cette voiture a été modifiée entre-temps. Copie tes changements, puis recharge la page avant de réessayer.");
+      }
       await client.query(
         `UPDATE cars SET name = $1, make = $2, model = $3, year = $4, category = $5, daily_price_cents = $6,
            deposit_cents = $7, description = $8, specs = $9, equipment = $10,

@@ -1,9 +1,20 @@
-import FleetPreview from "../components/catalogue/fleet-preview.jsx";
+import { lazy, Suspense } from "react";
 import SiteLayout from "../components/site/site-layout.jsx";
+import { useTranslation } from "../context/language.jsx";
 import { usePage } from "../hooks/use-page.js";
+
+const FleetPreview = lazy(() => import("../components/catalogue/fleet-preview.jsx"));
+const rentalOffers = [
+  ["Lux", 750],
+  ["Sport +", 750],
+  ["Sport", 545],
+  ["SUV", 780],
+  ["Basic", 450],
+];
 
 export default function IndexPage() {
   usePage("Luxury car rental in Paris - from €61/day", "site-accueil");
+  const t = useTranslation();
 
   return (
     <SiteLayout page="home">
@@ -46,7 +57,9 @@ export default function IndexPage() {
                 </a>
               </div>
             </header>
-            <FleetPreview />
+            <Suspense fallback={<p role="status">{t("Chargement des annonces…", "Loading car listings…")}</p>}>
+              <FleetPreview />
+            </Suspense>
             <div className="site-accueil__more">
               <a href="./catalogue.html" className="site-accueil__more-link">
                 <span>Show more</span>
@@ -73,51 +86,19 @@ export default function IndexPage() {
               </div>
             </header>
             <div className="site-grid site-grid--5">
-              <article className="site-avantages__card">
-                <div className="site-avantages__top">
-                  <span className="site-avantages__num">/01</span>
-                </div>
-                <div className="site-avantages__copy">
-                  <h3>Lux</h3>
-                  <p>from €750/day for 30+ days</p>
-                </div>
-              </article>
-              <article className="site-avantages__card">
-                <div className="site-avantages__top">
-                  <span className="site-avantages__num">/02</span>
-                </div>
-                <div className="site-avantages__copy">
-                  <h3>Sport +</h3>
-                  <p>from €750/day for 30+ days</p>
-                </div>
-              </article>
-              <article className="site-avantages__card">
-                <div className="site-avantages__top">
-                  <span className="site-avantages__num">/03</span>
-                </div>
-                <div className="site-avantages__copy">
-                  <h3>Sport</h3>
-                  <p>from €545/day for 30+ days</p>
-                </div>
-              </article>
-              <article className="site-avantages__card">
-                <div className="site-avantages__top">
-                  <span className="site-avantages__num">/04</span>
-                </div>
-                <div className="site-avantages__copy">
-                  <h3>SUV</h3>
-                  <p>from €780/day for 30+ days</p>
-                </div>
-              </article>
-              <article className="site-avantages__card">
-                <div className="site-avantages__top">
-                  <span className="site-avantages__num">/05</span>
-                </div>
-                <div className="site-avantages__copy">
-                  <h3>Basic</h3>
-                  <p>from €450/day for 30+ days</p>
-                </div>
-              </article>
+              {rentalOffers.map(([category, price], index) => (
+                <article className="site-avantages__card" key={category}>
+                  <div className="site-avantages__top">
+                    <span className="site-avantages__num">
+                      {`/0${index + 1}`}
+                    </span>
+                  </div>
+                  <div className="site-avantages__copy">
+                    <h3>{category}</h3>
+                    <p>{`from €${price}/day for 30+ days`}</p>
+                  </div>
+                </article>
+              ))}
             </div>
           </div>
         </section>

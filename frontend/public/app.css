@@ -805,10 +805,6 @@ body.site-accueil #main>*+* {
     gap: 20px
 }
 
-.site-grid--2 {
-    grid-template-columns: repeat(2,minmax(0,1fr))
-}
-
 .site-grid--4 {
     grid-template-columns: repeat(4,minmax(0,1fr))
 }
@@ -830,7 +826,7 @@ body.site-accueil #main>*+* {
 }
 
 @media (max-width: 599px) {
-    .site-grid--2,.site-grid--4,.site-grid--5 {
+    .site-grid--4,.site-grid--5 {
         grid-template-columns:1fr
     }
 }
@@ -3704,6 +3700,38 @@ button.app-button {
 .app-box h3,
 .app-box p {
   margin: 0;
+}
+
+.swiper.app-fleet-carousel {
+  width: 100%;
+  min-width: 0;
+  padding-bottom: 40px;
+  --swiper-pagination-color: var(--color-accent);
+  --swiper-pagination-bullet-inactive-color: #ffffff;
+  --swiper-pagination-bullet-inactive-opacity: 0.4;
+}
+
+.swiper.app-fleet-carousel .swiper-pagination {
+  bottom: 14px;
+  left: 50%;
+}
+
+.app-fleet-carousel .swiper-slide {
+  display: flex;
+  height: auto;
+}
+
+.app-fleet-carousel .app-car-card {
+  width: 100%;
+}
+
+.swiper.app-fleet-carousel:has(.swiper-pagination-lock) {
+  padding-bottom: 0;
+}
+
+.app-fleet-carousel:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: -2px;
 }
 
 .app-car-card {

@@ -46,7 +46,12 @@ export default function VehicleText({ text }) {
 
   if (known) return <span data-no-translate>{translateText(value, language)}</span>;
   if (!result || result.key !== key) {
-    return <span data-no-translate aria-busy="true">{t("Traduction en cours…", "Translating…")}</span>;
+    return (
+      <span data-no-translate aria-busy="true">
+        {value}
+        <small> ({t("Traduction en cours…", "Translating…")})</small>
+      </span>
+    );
   }
   return (
     <span data-no-translate>

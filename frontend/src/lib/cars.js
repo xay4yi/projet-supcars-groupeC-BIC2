@@ -11,7 +11,7 @@ export const specFields = [
   { key: "power", label: "Power", adminLabel: "Puissance", example: "478 kW" },
   { key: "acceleration", label: "0-100 km/h", adminLabel: "0-100 km/h", example: "3,6 s" },
   { key: "topSpeed", label: "Top speed", adminLabel: "Vitesse maximale", example: "305 km/h" },
-  { key: "driveType", label: "Drive type", adminLabel: "Type de transmission", example: "Intégrale" },
+  { key: "drivetrain", label: "Drivetrain", adminLabel: "Transmission", example: "Intégrale" },
   {
     key: "transmission",
     label: "Gearbox",

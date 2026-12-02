@@ -56,6 +56,8 @@ const englishErrors = {
   "Une autre réservation confirmée occupe déjà ces dates.": "Another confirmed booking already occupies these dates.",
   "Une voiture porte déjà ce nom.": "A car already has this name.",
   "Voiture introuvable.": "Car not found.",
+  "Recharge la page avant de modifier cette voiture.": "Reload the page before editing this car.",
+  "Cette voiture a été modifiée entre-temps. Copie tes changements, puis recharge la page avant de réessayer.": "This car has been changed in the meantime. Copy your changes, then reload the page before trying again.",
   "Choisis une photo principale pour la voiture.": "Choose a main photo for the car.",
   "La liste des photos à retirer est invalide.": "The list of photos to remove is invalid.",
   "La galerie a changé entre-temps. Recharge la page et réessaie.": "The gallery has changed. Reload the page and try again.",

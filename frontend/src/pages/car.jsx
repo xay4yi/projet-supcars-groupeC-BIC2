@@ -25,6 +25,7 @@ export default function CarPage() {
   const t = useTranslation();
 
   useEffect(() => {
+    const controller = new AbortController();
     async function loadCar() {
       const id = new URLSearchParams(window.location.search).get("id");
       if (!id) {
@@ -32,11 +33,12 @@ export default function CarPage() {
         return;
       }
       try {
-        const result = await request("/api/cars/" + id);
+        const result = await request("/api/cars/" + id, { signal: controller.signal, cache: "no-store" });
         setCar(result.car);
         setSimilarCars(result.similarCars);
         setStatus("found");
       } catch (error) {
+        if (controller.signal.aborted) return;
         if (error.status === 400 || error.status === 404) {
           setStatus("missing");
         } else {
@@ -46,7 +48,8 @@ export default function CarPage() {
       }
     }
     loadCar();
-  }, []);
+    return () => controller.abort();
+  }, [catalogue?.updatedAt]);
 
   let pageTitle = "Car rental in Paris | SupCars";
   let eyebrow = "SupCars";

@@ -12,20 +12,7 @@ const translatedAttributes = ["aria-label", "placeholder"];
 let currentLanguage = "fr";
 let observer = null;
 
-function translateGearbox(text, language) {
-  const english = /^(?:(\d+)-speed )?(Automatic|Manual|Cvt|Dct)$/.exec(text);
-  const french = /^(Automatique|Manuelle|CVT|Double embrayage)(?: (\d+) rapports)?$/.exec(text);
-  if (!english && !french) return null;
-  const gears = english ? english[1] : french[2];
-  const type = english ? english[2] : englishTexts.get(french[1]);
-  const label = language === "fr" ? frenchTexts.get(type) : type;
-  if (!gears) return label;
-  return language === "fr" ? `${label} ${gears} rapports` : `${gears}-speed ${label}`;
-}
-
 export function translateText(text, language) {
-  const gearbox = translateGearbox(text, language);
-  if (gearbox !== null) return gearbox;
   let english = null;
   if (frenchTexts.has(text)) english = text;
   else if (englishTexts.has(text)) english = englishTexts.get(text);
@@ -34,7 +21,7 @@ export function translateText(text, language) {
 }
 
 export function hasTranslation(text) {
-  return frenchTexts.has(text) || englishTexts.has(text) || translateGearbox(text, "en") !== null;
+  return frenchTexts.has(text) || englishTexts.has(text);
 }
 
 function translateNode(node) {

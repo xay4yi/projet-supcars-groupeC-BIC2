@@ -15,11 +15,12 @@ espace dédié pour gérer la flotte, les disponibilités, les réservations, le
 ## Fonctionnalités
 
 - Catalogue filtrable par catégorie, prix et ordre de tri.
+- Carrousel centré des annonces sur l'accueil : les cartes glissent horizontalement avec le défilement vertical de la page, dans les deux sens et sans avoir à survoler le carrousel. Le scroll de la page n'est jamais bloqué. Navigation par points, clavier et balayage tactile, sans flèches ni boutons sur les vignettes ; le nom de la voiture ouvre sa fiche. L'animation liée à la page est désactivée avec la réduction des animations.
 - Fiches véhicules détaillées avec galerie, équipements, spécifications et recommandations.
 - Réservation en plusieurs étapes avec calendrier des dates disponibles.
 - Comptes clients, vérification par code e-mail et réinitialisation du mot de passe.
 - Tableau de bord administrateur pour les voitures, réservations, utilisateurs et contacts.
-- Interface bilingue français/anglais et traduction locale optionnelle des contenus véhicules.
+- Interface bilingue français/anglais et traduction automatique des descriptions et contenus véhicules via LibreTranslate.
 - Gestion des images avec stockage local persistant.
 - Sessions sécurisées, protection CSRF, limites de tentatives et mots de passe hachés.
 
@@ -90,6 +91,18 @@ configure `UPLOAD_DIRECTORY` vers le dossier monté par l'hébergeur.
 `TRANSLATE_URL` peut pointer vers un service LibreTranslate hébergé ; sans cette
 variable, l'application conserve l'adresse locale utilisée en développement.
 
+Les descriptions sont traduites sur les fiches et dans le carrousel. Le texte original reste
+visible pendant la traduction ; une erreur de traduction est signalée sans masquer le texte.
+LibreTranslate fonctionne gratuitement en local avec `docker compose up -d translate`.
+Sur un hébergement distant, il faut aussi héberger ce service et définir `TRANSLATE_URL` :
+le service local de votre ordinateur n'est pas accessible depuis le serveur distant.
+
+Plusieurs administrateurs peuvent rester connectés, chacun avec sa propre session.
+Si deux personnes modifient la même voiture, une sauvegarde basée sur une ancienne version
+est refusée avec un message de conflit, sans écraser les changements déjà enregistrés.
+Les pages publiques rafraîchissent le catalogue au retour sur l'onglet pour afficher les
+dernières descriptions.
+
 ### Photos partagées avec Neon Object Storage
 
 Pour partager les photos entre plusieurs ordinateurs, configure un bucket **privé**
@@ -144,6 +157,11 @@ dist/                 site construit par `npm run build` (généré, à ne pas m
 
 `dist/` contient le résultat de la construction par Vite : `index.html`, le JavaScript regroupé et minifié (`assets/`), la feuille de style et les images. Express envoie ces fichiers au navigateur, puis React affiche la page demandée. Ce dossier est recréé à chaque `npm start` ; il est ignoré par Git.
 
+Les photos sources de `cars-pics/`, les images de `storage/uploads/` et les configurations
+d'outillage sont conservées : une absence d'import JavaScript ne signifie pas qu'elles
+sont inutiles. Les tarifs de l'accueil sont regroupés dans une liste, sans modifier
+leurs textes ni leurs montants.
+
 Tout le comportement des pages est écrit en React. Les pages publiques sont écrites en anglais ; `frontend/src/lib/translate.js` les affiche en français (langue par défaut) à partir du dictionnaire `frontend/src/data/translations.js`. Les interfaces du compte, de réservation et d'administration utilisent des libellés français et anglais explicites ; les erreurs connues de l'API sont traduites dans `frontend/src/lib/api-errors.js`. La langue choisie est gardée dans le navigateur.
 
 Les traductions du dictionnaire restent prioritaires. Les descriptions, équipements et caractéristiques libres des véhicules sont traduits automatiquement par LibreTranslate sur cet ordinateur, sans envoi à un service externe. Seuls les textes de véhicules publics peuvent être transmis au moteur ; les noms, coordonnées et messages des clients ne sont pas traduits. Au premier lancement, LibreTranslate télécharge ses modèles français et anglais et peut mettre plusieurs minutes à démarrer. Les modèles et le service nécessitent environ 1 Go de mémoire. En cas d'indisponibilité, le texte original reste visible avec une indication ; la traduction automatique peut nécessiter une vérification humaine.
@@ -165,10 +183,6 @@ Une période de réservation exclut le jour de retour : une location du 1er au 4
 Si les disponibilités ne peuvent pas être chargées, le calendrier reste bloqué et le visiteur peut réessayer.
 
 Lors de l'ajout d'une voiture, l'administrateur peut rechercher une marque, un modèle et une version dans le catalogue public [appByte Vehicle Catalog](https://disturbingbyte.pt/en/garagem), puis indiquer l'année exacte. Le nom affiché associe la marque et le modèle ; la puissance est convertie en chevaux métriques et arrondie à l'unité. Les données disponibles préremplissent uniquement les champs correspondants ; elles restent à vérifier et ne sont pas enregistrées automatiquement. Les champs absents du catalogue, le tarif et les photos restent à compléter. La recherche contacte directement le service externe depuis le navigateur (limite : 60 lectures par minute et par adresse IP).
-
-Le type de transmission utilise la clé `specs.driveType`, correspondant au champ `driveType` du catalogue externe (`Fwd`, `Rwd`, `Awd`). Les anciennes fiches enregistrées avec `drivetrain` restent lisibles ; l'API renvoie `driveType` et les prochaines sauvegardes utilisent cette clé. Les valeurs Traction, Propulsion et Intégrale sont traduites localement, sans dépendre du service de traduction.
-
-La boîte de vitesses (`specs.transmission`) est distincte : elle combine `gears` et `gearboxType` au format `{gears}-speed {gearboxType}` (par exemple `8-speed Automatic`). Si `gears` est nul ou absent, seul `gearboxType` est utilisé. Les boîtes reconnues sont traduites localement en français (par exemple `Automatique 8 rapports`).
 
 ## API REST
 

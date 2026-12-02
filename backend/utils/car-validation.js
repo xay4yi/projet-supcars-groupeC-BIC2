@@ -7,7 +7,7 @@ const specNames = [
   "power",
   "acceleration",
   "topSpeed",
-  "driveType",
+  "drivetrain",
   "transmission",
   "seats",
 ];
@@ -21,24 +21,14 @@ function parseJson(text, emptyValue) {
   }
 }
 
-function normalizeSpecNames(input) {
-  const specs = { ...input };
-  if (!Object.hasOwn(specs, "driveType") && Object.hasOwn(specs, "drivetrain")) {
-    specs.driveType = specs.drivetrain;
-  }
-  delete specs.drivetrain;
-  return specs;
-}
-
 function parseSpecs(text) {
   const message = "La fiche technique de la voiture est invalide.";
   const input = parseJson(text, {});
   if (input === null || typeof input !== "object" || Array.isArray(input))
     throw apiError(400, message);
   const specs = {};
-  const normalized = normalizeSpecNames(input);
-  for (const name of Object.keys(normalized)) {
-    const value = cleanText(normalized[name]);
+  for (const [name, rawValue] of Object.entries(input)) {
+    const value = cleanText(rawValue);
     if (!specNames.includes(name) || value.length > 60) throw apiError(400, message);
     if (value) specs[name] = value;
   }
@@ -49,12 +39,8 @@ function parseEquipment(text) {
   const message = "La liste des équipements est invalide (20 lignes de 200 caractères au maximum).";
   const input = parseJson(text, []);
   if (!Array.isArray(input) || input.length > 20) throw apiError(400, message);
-  const equipment = [];
-  for (const item of input) {
-    const value = cleanText(item);
-    if (value.length > 200) throw apiError(400, message);
-    if (value) equipment.push(value);
-  }
+  const equipment = input.map(cleanText).filter(Boolean);
+  if (equipment.some((value) => value.length > 200)) throw apiError(400, message);
   return equipment;
 }
 
@@ -97,4 +83,4 @@ function parseCarInput(body) {
   return car;
 }
 
-module.exports = { parseCarInput, normalizeSpecNames };
+module.exports = { parseCarInput };

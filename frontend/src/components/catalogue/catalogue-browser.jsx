@@ -44,7 +44,7 @@ function CatalogueCard({ car }) {
         </h3>
         <hr className="site-catalogue-card__divider" />
         <ul className="site-catalogue-card__specs">
-          {[car.year, car.specs.power, car.specs.transmission, car.specs.driveType]
+          {[car.year, car.specs.power, car.specs.transmission, car.specs.drivetrain]
             .filter(Boolean)
             .map((value, index) => (
               <li key={index}><VehicleText text={value} /></li>
