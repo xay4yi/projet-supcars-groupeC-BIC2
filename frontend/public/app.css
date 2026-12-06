@@ -3896,7 +3896,9 @@ body.site-body--soft-glow .site-action--framer-home {
 .site-apropos__cta::after {
   content: "";
   aspect-ratio: 8 / 3;
-  background: url("/booking-accueil.avif") center bottom / 100% auto no-repeat;
+  background-position: center bottom;
+  background-size: 100% auto;
+  background-repeat: no-repeat;
   mix-blend-mode: lighten;
   pointer-events: none;
 }

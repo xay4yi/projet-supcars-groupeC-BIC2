@@ -1,0 +1,4 @@
+.site-action--framer-home::before,
+.site-apropos__cta::after {
+  background-image: url("./booking-accueil.avif");
+}

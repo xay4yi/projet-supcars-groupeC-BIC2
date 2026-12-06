@@ -1,6 +1,7 @@
-import { Route, Routes } from "react-router-dom";
+import { createBrowserRouter, Link, Outlet, ScrollRestoration, useLocation } from "react-router-dom";
 import { CurrencyProvider } from "./context/currency.jsx";
-import { LanguageProvider } from "./context/language.jsx";
+import { useTranslation } from "./lib/translate.js";
+import { usePage } from "./hooks/use-page.js";
 import AboutUsPage from "./pages/about-us.jsx";
 import AccountPage from "./pages/account.jsx";
 import AdminPage from "./pages/admin.jsx";
@@ -14,34 +15,43 @@ import InformationPage from "./pages/information.jsx";
 import ResetPasswordPage from "./pages/reset-password.jsx";
 
 function NotFoundPage() {
-  return (
-    <main>
-      <h1>Page introuvable</h1>
-      <a href="/">Retour à l'accueil</a>
-    </main>
-  );
+	const t = useTranslation();
+	usePage(t("site.pageNotFoundSupcars"), "");
+	return (
+		<main>
+			<h1>{t("site.pageNotFound")}</h1>
+			<Link to="/">{t("site.backToHome")}</Link>
+		</main>
+	);
 }
 
-export default function App() {
-  return (
-    <LanguageProvider>
-      <CurrencyProvider>
-        <Routes>
-          <Route path="/" element={<IndexPage />} />
-          <Route path="/index.html" element={<IndexPage />} />
-          <Route path="/catalogue.html" element={<CataloguePage />} />
-          <Route path="/car.html" element={<CarPage />} />
-          <Route path="/about-us.html" element={<AboutUsPage />} />
-          <Route path="/contact-us.html" element={<ContactUsPage />} />
-          <Route path="/information.html" element={<InformationPage />} />
-          <Route path="/account.html" element={<AccountPage />} />
-          <Route path="/booking.html" element={<BookingPage />} />
-          <Route path="/admin.html" element={<AdminPage />} />
-          <Route path="/forgot-password.html" element={<ForgotPasswordPage />} />
-          <Route path="/reset-password.html" element={<ResetPasswordPage />} />
-          <Route path="*" element={<NotFoundPage />} />
-        </Routes>
-      </CurrencyProvider>
-    </LanguageProvider>
-  );
+function App() {
+	const { pathname, search } = useLocation();
+
+	return (
+		<CurrencyProvider>
+			<Outlet key={pathname + search} />
+			<ScrollRestoration />
+		</CurrencyProvider>
+	);
 }
+
+export const router = createBrowserRouter([
+	{
+		element: <App />,
+		children: [
+			{ index: true, element: <IndexPage /> },
+			{ path: "catalogue", element: <CataloguePage /> },
+			{ path: "car", element: <CarPage /> },
+			{ path: "about-us", element: <AboutUsPage /> },
+			{ path: "contact-us", element: <ContactUsPage /> },
+			{ path: "information", element: <InformationPage /> },
+			{ path: "account", element: <AccountPage /> },
+			{ path: "booking", element: <BookingPage /> },
+			{ path: "admin", element: <AdminPage /> },
+			{ path: "forgot-password", element: <ForgotPasswordPage /> },
+			{ path: "reset-password", element: <ResetPasswordPage /> },
+			{ path: "*", element: <NotFoundPage /> },
+		],
+	},
+]);

@@ -64,6 +64,11 @@ CREATE TABLE IF NOT EXISTS cars (
 CREATE INDEX IF NOT EXISTS cars_active_idx ON cars(active, name);
 CREATE UNIQUE INDEX IF NOT EXISTS cars_name_unique_idx ON cars(LOWER(name));
 
+CREATE TABLE IF NOT EXISTS car_image_files (
+  file_name TEXT PRIMARY KEY,
+  content_base64 TEXT NOT NULL
+);
+
 CREATE TABLE IF NOT EXISTS car_images (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   car_id UUID NOT NULL REFERENCES cars(id) ON DELETE CASCADE,

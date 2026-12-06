@@ -1,27 +1,27 @@
-import { useTranslation } from "../../context/language.jsx";
+import { useTranslation } from "../../lib/translate.js";
 const statLabels = [
-  ["activeCars", "Voitures visibles", "Visible cars"],
-  ["totalCars", "Voitures au total", "Total cars"],
-  ["totalCustomers", "Clients", "Customers"],
-  ["pendingBookings", "Réservations en attente", "Pending bookings"],
-  ["upcomingBookings", "Locations confirmées à venir", "Upcoming confirmed rentals"],
-  ["totalBookings", "Réservations au total", "Total bookings"],
+	["activeCars", "stats.activeCars"],
+	["totalCars", "stats.totalCars"],
+	["totalCustomers", "stats.totalCustomers"],
+	["pendingBookings", "stats.pendingBookings"],
+	["upcomingBookings", "stats.upcomingBookings"],
+	["totalBookings", "stats.totalBookings"],
 ];
 
 export default function AdminStats({ stats }) {
-  const t = useTranslation();
-  return (
-    <section>
-      <h2>{t("Vue d'ensemble", "Overview")}</h2>
-      <div className="app-stats" aria-live="polite">
-        {stats &&
-          statLabels.map(([name, label, english]) => (
-            <article className="app-stat" key={name}>
-              <strong>{stats[name]}</strong>
-              <span>{t(label, english)}</span>
-            </article>
-          ))}
-      </div>
-    </section>
-  );
+	const t = useTranslation();
+	return (
+		<section>
+			<h2>{t("site.overview")}</h2>
+			<div className="app-stats" aria-live="polite">
+				{stats &&
+					statLabels.map(([name, label]) => (
+						<article className="app-stat" key={name}>
+							<strong>{stats[name]}</strong>
+							<span>{t(label)}</span>
+						</article>
+					))}
+			</div>
+		</section>
+	);
 }

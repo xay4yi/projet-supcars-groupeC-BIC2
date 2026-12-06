@@ -11,12 +11,9 @@
     "dev:api": "node --watch backend/server.js",
     "dev:web": "vite",
     "build": "vite build",
-    "db:migrate": "node backend/scripts/migrate.js",
-    "images:migrate": "node backend/scripts/migrate-images.js",
     "admin:create": "node backend/scripts/create-admin.js"
   },
   "dependencies": {
-    "@aws-sdk/client-s3": "^3.1182.0",
     "@neon/config": "^1.14.8",
     "@neon/env": "^2.1.11",
     "express": "^5.1.0",

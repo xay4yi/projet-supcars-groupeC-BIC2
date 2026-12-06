@@ -1,64 +1,53 @@
-import { translations } from "../data/translations.js";
+import { useSyncExternalStore } from "react";
+import fr from "../data/locales/fr.json";
+import en from "../data/locales/en.json";
 
-// The public pages are written in English. This file replaces each text by its French version
-// (or puts the English back) directly in the page, including the texts that React adds later.
-const frenchTexts = new Map(Object.entries(translations));
-const englishTexts = new Map();
-for (const [english, french] of frenchTexts) {
-  englishTexts.set(french, english);
+const storageKey = "supcars.language";
+const listeners = new Set();
+const getLanguage = () => typeof localStorage !== "undefined" && localStorage.getItem(storageKey) === "en" ? "en" : "fr";
+
+function subscribe(listener) {
+	listeners.add(listener);
+	const onStorage = (event) => { if (event.key === storageKey || event.key === null) listener(); };
+	window.addEventListener("storage", onStorage);
+	return () => {
+		listeners.delete(listener);
+		window.removeEventListener("storage", onStorage);
+	};
 }
 
-const translatedAttributes = ["aria-label", "placeholder"];
-let currentLanguage = "fr";
-let observer = null;
+export function setLanguage(language) {
+	if (language !== "fr" && language !== "en") throw new Error("Unsupported language: " + language);
+	localStorage.setItem(storageKey, language);
+	for (const listener of listeners) listener();
+}
 
-export function translateText(text, language) {
-  let english = null;
-  if (frenchTexts.has(text)) english = text;
-  else if (englishTexts.has(text)) english = englishTexts.get(text);
-  if (english === null) return text;
-  return language === "fr" ? frenchTexts.get(english) : english;
+export function useLanguage() {
+	const language = useSyncExternalStore(subscribe, getLanguage, () => "fr");
+	return { language, setLanguage };
+}
+
+export function useTranslation() {
+	const { language } = useLanguage();
+	return (key, values) => translate(language, key, values);
+}
+
+const dictionaries = { fr, en };
+const vehicleTerms = new Map();
+for (const key of Object.keys(en)) {
+	if (!vehicleTerms.has(en[key])) vehicleTerms.set(en[key], key);
+	if (!vehicleTerms.has(fr[key])) vehicleTerms.set(fr[key], key);
+}
+
+export function translate(language, key, values = {}) {
+	const text = dictionaries[language]?.[key] ?? fr[key] ?? key;
+	return text.replace(/\{(\w+)\}/g, (match, name) => (Object.hasOwn(values, name) ? String(values[name]) : match));
 }
 
 export function hasTranslation(text) {
-  return frenchTexts.has(text) || englishTexts.has(text);
+	return vehicleTerms.has(text);
 }
 
-function translateNode(node) {
-  const element = node.nodeType === Node.ELEMENT_NODE ? node : node.parentElement;
-  if (element && element.closest("[data-no-translate]")) return;
-  if (node.nodeType === Node.TEXT_NODE) {
-    const value = node.nodeValue;
-    const text = value.trim();
-    const translated = translateText(text, currentLanguage);
-    if (translated !== text) {
-      const start = value.indexOf(text);
-      node.nodeValue = value.slice(0, start) + translated + value.slice(start + text.length);
-    }
-  }
-  if (node.nodeType === Node.ELEMENT_NODE) {
-    for (const name of translatedAttributes) {
-      if (node.hasAttribute(name)) {
-        node.setAttribute(name, translateText(node.getAttribute(name), currentLanguage));
-      }
-    }
-    for (const child of node.childNodes) {
-      translateNode(child);
-    }
-  }
-}
-
-export function translatePage(language) {
-  currentLanguage = language;
-  document.documentElement.lang = language;
-  translateNode(document.body);
-  if (observer === null) {
-    observer = new MutationObserver((changes) => {
-      for (const change of changes) {
-        if (change.type === "characterData") translateNode(change.target);
-        for (const node of change.addedNodes) translateNode(node);
-      }
-    });
-    observer.observe(document.body, { subtree: true, childList: true, characterData: true });
-  }
+export function translateText(text, language) {
+	return hasTranslation(text) ? translate(language, vehicleTerms.get(text)) : text;
 }

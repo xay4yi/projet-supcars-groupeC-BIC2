@@ -1,27 +1,28 @@
+import { Link } from "react-router-dom";
+import { useTranslation } from "../lib/translate.js";
 import Logo from "./logo.jsx";
-import { useLanguage } from "../context/language.jsx";
 
 const customerLinks = [
-  ["./index.html", "Accueil", "Home"],
-  ["./catalogue.html", "Voitures", "Cars"],
-  ["./booking.html", "Réserver", "Book"],
+	["/", "navigation.home"],
+	["/catalogue", "navigation.cars"],
+	["/booking", "navigation.book"],
 ];
 
 export default function AppHeader({ links = customerLinks }) {
-  const { language } = useLanguage();
+	const t = useTranslation();
 
-  return (
-    <header className="app-header">
-      <a className="app-brand" href="./index.html" aria-label="SupCars">
-        <Logo />
-      </a>
-      <nav className="app-nav" aria-label="Navigation">
-        {links.map(([href, label, englishLabel]) => (
-          <a key={href} href={href}>
-            {language === "en" && englishLabel ? englishLabel : label}
-          </a>
-        ))}
-      </nav>
-    </header>
-  );
+	return (
+		<header className="app-header">
+			<Link className="app-brand" to="/" aria-label={t("common.brand")}>
+				<Logo />
+			</Link>
+			<nav className="app-nav" aria-label={t("site.navigation")}>
+				{links.map(([href, label]) => (
+					<Link key={href} to={href}>
+						{t(label)}
+					</Link>
+				))}
+			</nav>
+		</header>
+	);
 }

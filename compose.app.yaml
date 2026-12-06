@@ -1,0 +1,30 @@
+# docker compose -f compose.app.yaml up -d --build --wait
+include:
+  - compose.yaml
+
+services:
+  app:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+      mailpit:
+        condition: service_started
+    environment:
+      NODE_ENV: development
+      HOST: 0.0.0.0
+      PORT: "8765"
+      APP_URL: http://127.0.0.1:8765
+      DATABASE_URL: postgresql://supcars:supcars_local@db:5432/supcars
+      SMTP_HOST: mailpit
+      SMTP_PORT: "1025"
+      SMTP_SECURE: "false"
+      SMTP_FROM: SupCars <no-reply@supcars.test>
+    ports:
+      - "127.0.0.1:8765:8765"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8765/api/cars"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
